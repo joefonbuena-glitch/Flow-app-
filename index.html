@@ -1,25 +1,564 @@
-<!<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090a0c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23d8ff54'/%3E%3Cpath d='M8 13c5 0 11-4 16-1M8 19c5 0 11-4 16-1' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <title>Flow - Music Collaboration</title>
+  <style>
+    :root {
+      --bg: #090a0c;
+      --surface: #14161a;
+      --surface-2: #1b1e23;
+      --text: #f7f7f4;
+      --muted: #969ba5;
+      --lime: #d8ff54;
+      --coral: #ff7a64;
+      --purple: #9d88ff;
+      --cyan: #66d5d0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(157, 136, 255, .09), transparent 24rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      width: min(100%, 480px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px 18px 112px;
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 48px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -.6px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--lime);
+      position: relative;
+      box-shadow: 0 0 24px rgba(216, 255, 84, .12);
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: #111;
+    }
+
+    .brand-mark::before {
+      width: 13px;
+      height: 5px;
+      left: 7px;
+      top: 8px;
+      transform: rotate(-28deg);
+    }
+
+    .brand-mark::after {
+      width: 5px;
+      height: 5px;
+      right: 5px;
+      bottom: 6px;
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-button:focus-visible,
+    .chip:focus-visible,
+    .nav-item:focus-visible,
+    .card:focus-visible,
+    .primary-button:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 3px;
+    }
+
+    .search {
+      margin-top: 18px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 16px;
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+
+    .search svg { flex: 0 0 auto; color: var(--muted); }
+
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .search input::placeholder { color: #747984; }
+
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin: 28px 0 14px;
+    }
+
+    .intro h1 {
+      margin: 0;
+      max-width: 300px;
+      font-size: clamp(28px, 8vw, 38px);
+      line-height: 1.02;
+      letter-spacing: -1.7px;
+    }
+
+    .intro h1 span { color: var(--lime); }
+
+    .avatar-stack {
+      display: flex;
+      margin: 0 4px 4px 10px;
+    }
+
+    .avatar {
+      width: 31px;
+      height: 31px;
+      margin-left: -8px;
+      border: 2px solid var(--bg);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #151515;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .avatar:first-child { margin-left: 0; }
+    .avatar:nth-child(1) { background: #f7b267; }
+    .avatar:nth-child(2) { background: #bda5f5; }
+    .avatar:nth-child(3) { background: #7ed9ca; }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0 18px;
+    }
+
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 999px;
+      background: var(--surface);
+      color: #bfc3cb;
+      padding: 9px 14px;
+      font-size: 13px;
+      transition: .18s ease;
+    }
+
+    .chip.active {
+      background: var(--lime);
+      color: #111;
+      border-color: var(--lime);
+      font-weight: 800;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 3px 0 12px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -.2px;
+    }
+
+    .text-button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      min-width: 0;
+      border: 0;
+      padding: 0;
+      border-radius: 19px;
+      background: var(--surface);
+      color: var(--text);
+      overflow: hidden;
+      text-align: left;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+
+    .card:active { transform: scale(.985); }
+
+    .cover {
+      height: 145px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover.one {
+      background:
+        radial-gradient(circle at 70% 35%, rgba(255,255,255,.7) 0 3%, transparent 3.5%),
+        repeating-radial-gradient(circle at 25% 70%, #f6b54a 0 10px, #d77249 11px 18px, #5e4f91 19px 28px);
+    }
+
+    .cover.two {
+      background:
+        linear-gradient(145deg, transparent 20%, rgba(255,255,255,.12)),
+        radial-gradient(circle at 68% 38%, #c6aaff 0 13%, transparent 13.5%),
+        linear-gradient(135deg, #6d58a7 0 42%, #2b2d55 42% 62%, #b9c6c0 62%);
+    }
+
+    .cover.three {
+      background:
+        repeating-linear-gradient(90deg, transparent 0 18px, rgba(255,255,255,.09) 19px 20px),
+        linear-gradient(145deg, #d05c58 0 34%, #572f43 34% 62%, #efb05e 62%);
+    }
+
+    .cover.four {
+      background:
+        radial-gradient(circle at 50% 50%, #111 0 11%, transparent 12%),
+        repeating-radial-gradient(circle at 50% 50%, #78c4b2 0 11px, #315c62 12px 20px);
+    }
+
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.32));
+    }
+
+    .duration {
+      position: absolute;
+      z-index: 2;
+      right: 9px;
+      bottom: 9px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: rgba(9,10,12,.78);
+      font-size: 10px;
+      backdrop-filter: blur(8px);
+    }
+
+    .card-body {
+      padding: 11px 12px 12px;
+    }
+
+    .card-title {
+      margin: 0 0 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 14px;
+      letter-spacing: -.15px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .tag {
+      color: #bfc3cb;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 20;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: calc(min(100%, 480px) - 36px);
+      height: 70px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 22px;
+      background: rgba(20,22,26,.94);
+      box-shadow: 0 16px 50px rgba(0,0,0,.38);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-item {
+      height: 100%;
+      border: 0;
+      background: transparent;
+      color: #777d87;
+      display: grid;
+      place-items: center;
+      gap: 3px;
+      font-size: 9px;
+      position: relative;
+    }
+
+    .nav-item svg { width: 21px; height: 21px; }
+    .nav-item.active { color: var(--lime); }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 7px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 40;
+      left: 50%;
+      bottom: 96px;
+      transform: translate(-50%, 20px);
+      max-width: calc(100% - 36px);
+      padding: 11px 16px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px;
+      background: #25282d;
+      color: white;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (min-width: 700px) {
+      .app { padding-top: 26px; }
+      .cover { height: 175px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
 </head>
 <body>
-  <h1>Flow MVP Vision</h1>
-  <p>Your music collaboration journey starts here.</p>
-</body>
-</html>DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Flow - Music Collaboration</title>
-</head>
-<body>
-  <h1>Flow MVP Vision</h1>
-  <p>Your music collaboration journey starts here.</p>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Flow">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>flow</span>
+      </div>
+      <button class="icon-button" type="button" aria-label="Notifications" id="notifications">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+          <path d="M10 21h4"/>
+        </svg>
+      </button>
+    </header>
+
+    <form class="search" id="searchForm" role="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="m20 20-4-4"/>
+      </svg>
+      <input id="searchInput" type="search" placeholder="Search artists or sounds" aria-label="Search artists or sounds" autocomplete="off">
+    </form>
+
+    <section class="intro" aria-labelledby="greeting">
+      <h1 id="greeting">Find your next <span>collab</span></h1>
+      <div class="avatar-stack" aria-label="3 collaborators online">
+        <span class="avatar">AL</span>
+        <span class="avatar">KM</span>
+        <span class="avatar">JR</span>
+      </div>
+    </section>
+
+    <nav class="chips" aria-label="Music genres">
+      <button class="chip active" type="button" data-genre="All">All</button>
+      <button class="chip" type="button" data-genre="R&amp;B">R&amp;B</button>
+      <button class="chip" type="button" data-genre="Electronic">Electronic</button>
+      <button class="chip" type="button" data-genre="Hip-hop">Hip-hop</button>
+      <button class="chip" type="button" data-genre="Pop">Pop</button>
+      <button class="chip" type="button" data-genre="Jazz">Jazz</button>
+    </nav>
+
+    <section aria-labelledby="discover-heading">
+      <div class="section-heading">
+        <h2 id="discover-heading">Discover projects</h2>
+        <button class="text-button" type="button" id="seeAll">See all</button>
+      </div>
+
+      <div class="project-grid" id="projectGrid">
+        <button class="card" type="button" data-title="Midnight Run" data-genre="Electronic">
+          <div class="cover one"><span class="duration">2:18</span></div>
+          <div class="card-body">
+            <h3 class="card-title">Midnight Run</h3>
+            <div class="card-meta"><span>Amara</span><span class="tag">Electronic</span></div>
+          </div>
+        </button>
+        <button class="card" type="button" data-title="Soft Current" data-genre="R&amp;B">
+          <div class="cover two"><span class="duration">3:04</span></div>
+          <div class="card-body">
+            <h3 class="card-title">Soft Current</h3>
+            <div class="card-meta"><span>Kai Miles</span><span class="tag">R&amp;B</span></div>
+          </div>
+        </button>
+        <button class="card" type="button" data-title="Open Late" data-genre="Hip-hop">
+          <div class="cover three"><span class="duration">1:52</span></div>
+          <div class="card-body">
+            <h3 class="card-title">Open Late</h3>
+            <div class="card-meta"><span>Jules R.</span><span class="tag">Hip-hop</span></div>
+          </div>
+        </button>
+        <button class="card" type="button" data-title="Green Room" data-genre="Jazz">
+          <div class="cover four"><span class="duration">2:41</span></div>
+          <div class="card-body">
+            <h3 class="card-title">Green Room</h3>
+            <div class="card-meta"><span>Theo Lane</span><span class="tag">Jazz</span></div>
+          </div>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" type="button" data-view="Discover" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/>
+      </svg>
+      <span>Discover</span>
+    </button>
+    <button class="nav-item" type="button" data-view="Explore">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
+      </svg>
+      <span>Explore</span>
+    </button>
+    <button class="nav-item" type="button" data-view="Create">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
+      </svg>
+      <span>Create</span>
+    </button>
+    <button class="nav-item" type="button" data-view="Profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>
+      </svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    const cards = [...document.querySelectorAll('.card')];
+    const chips = [...document.querySelectorAll('.chip')];
+    const searchInput = document.getElementById('searchInput');
+
+    function filterProjects() {
+      const activeGenre = document.querySelector('.chip.active').dataset.genre;
+      const query = searchInput.value.trim().toLowerCase();
+
+      cards.forEach(card => {
+        const genreMatches = activeGenre === 'All' || card.dataset.genre === activeGenre;
+        const searchable = `${card.dataset.title} ${card.dataset.genre} ${card.querySelector('.card-meta').textContent}`.toLowerCase();
+        card.hidden = !(genreMatches && searchable.includes(query));
+      });
+    }
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(item => item.classList.remove('active'));
+        chip.classList.add('active');
+        filterProjects();
+      });
+    });
+
+    searchInput.addEventListener('input', filterProjects);
+    document.getElementById('searchForm').addEventListener('submit', event => event.preventDefault());
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => showToast(`Opening "${card.dataset.title}"`));
+    });
+
+    document.getElementById('notifications').addEventListener('click', () => showToast('You are all caught up'));
+    document.getElementById('seeAll').addEventListener('click', () => showToast('Showing all projects'));
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(nav => {
+          nav.classList.remove('active');
+          nav.removeAttribute('aria-current');
+        });
+        item.classList.add('active');
+        item.setAttribute('aria-current', 'page');
+        if (item.dataset.view !== 'Discover') showToast(`${item.dataset.view} is coming soon`);
+      });
+    });
+  </script>
 </body>
 </html>
-
-"Continue developing my existing Flo music collaboration app using the GitHub project context. Keep it private. Start with a polished, mobile-first home screen."
