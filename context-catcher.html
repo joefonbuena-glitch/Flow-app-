@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f5f2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%232f684d'/%3E%3Cpath d='M9 10h10a5 5 0 0 1 0 10h-7m0-5-3 5 3 5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="description" content="A personal work journal for picking up where you left off.">
+  <title>Context Catcher — Work Journal</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f5f2;
+      --paper: #fff;
+      --ink: #20231f;
+      --muted: #777d74;
+      --line: #e7e9e3;
+      --soft: #f0f2ec;
+      --green: #2f684d;
+      --green-deep: #254f3b;
+      --green-light: #e6f0e9;
+      --amber: #a6601c;
+      --amber-light: #fbf0df;
+      --red: #a54b43;
+      --shadow: 0 16px 45px rgba(34, 43, 35, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: var(--page);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(47, 104, 77, .35);
+      outline-offset: 2px;
+    }
+    .layout { min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 5;
+      display: flex;
+      width: 244px;
+      flex-direction: column;
+      padding: 27px 18px 20px;
+      border-right: 1px solid var(--line);
+      background: #fafaf8;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 38px 9px;
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -.4px;
+    }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--green);
+      color: white;
+    }
+    .brand-mark svg { width: 19px; height: 19px; }
+    .side-label {
+      margin: 0 10px 9px;
+      color: #92978e;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 1.15px;
+      text-transform: uppercase;
+    }
+    .side-nav { display: grid; gap: 5px; }
+    .side-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 43px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #636a61;
+      text-align: left;
+      transition: background .16s ease, color .16s ease;
+    }
+    .side-link svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .side-link:hover { background: var(--soft); color: var(--ink); }
+    .side-link.active { background: var(--green-light); color: var(--green-deep); font-weight: 650; }
+    .side-spacer { flex: 1; }
+    .privacy-note {
+      display: flex;
+      gap: 9px;
+      padding: 13px 10px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .privacy-note svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; color: var(--green); }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 8px 0;
+      border-top: 1px solid var(--line);
+    }
+    .user-avatar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      background: #e8dfd0;
+      color: #605241;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .user-name { font-size: 12px; font-weight: 650; }
+    .user-caption { color: var(--muted); font-size: 11px; }
+    .main {
+      width: min(100% - 244px, 1296px);
+      margin-left: 244px;
+      padding: 29px clamp(22px, 5vw, 70px) 70px;
+    }
+    .main-inner { width: min(100%, 1050px); margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+    .breadcrumbs { color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .today-label { color: var(--muted); font-size: 12px; }
+    .button {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 650;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+    .button:hover { border-color: #cbd4ca; background: #fbfcfa; }
+    .button:active { transform: translateY(1px); }
+    .button svg { width: 16px; height: 16px; }
+    .button-primary { border-color: var(--green); background: var(--green); color: white; }
+    .button-primary:hover { border-color: var(--green-deep); background: var(--green-deep); }
+    .button-quiet { border-color: transparent; background: transparent; color: var(--muted); }
+    .button-quiet:hover { background: var(--soft); color: var(--ink); }
+    .intro-row { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(29px, 3.5vw, 40px); line-height: 1.14; letter-spacing: -1.7px; }
+    .subheading { max-width: 550px; margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+    .resume {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      padding: 22px 24px;
+      border: 1px solid #dae7dc;
+      border-radius: 15px;
+      background: linear-gradient(110deg, #edf5ee, #f8faf5 70%, #f5f5f2);
+    }
+    .resume::after {
+      position: absolute;
+      top: -50px;
+      right: 12%;
+      width: 145px;
+      height: 145px;
+      border: 1px solid rgba(47,104,77,.09);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+    .resume-copy, .resume-action { position: relative; z-index: 1; }
+    .resume-topline { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #3b9162; box-shadow: 0 0 0 4px rgba(59,145,98,.1); }
+    .resume-label { color: var(--green-deep); font-size: 10px; font-weight: 750; letter-spacing: .9px; text-transform: uppercase; }
+    .resume h2 { margin: 0; font-size: 18px; line-height: 1.35; letter-spacing: -.35px; }
+    .resume-meta { margin: 5px 0 13px; color: var(--muted); font-size: 11px; }
+    .next-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      max-width: 670px;
+      padding: 10px 12px;
+      border: 1px solid rgba(47,104,77,.12);
+      border-radius: 9px;
+      background: rgba(255,255,255,.63);
+      color: #3d4b3f;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .next-step svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; color: var(--green); }
+    .next-step strong { color: var(--green-deep); }
+    .resume-action { display: flex; align-items: center; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+      margin-bottom: 30px;
+    }
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 78px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+    .stat-icon {
+      display: grid;
+      width: 37px;
+      height: 37px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--soft);
+      color: #5d715f;
+    }
+    .stat-icon svg { width: 18px; height: 18px; }
+    .stat-value { display: block; font-size: 19px; font-weight: 740; line-height: 1.2; letter-spacing: -.5px; }
+    .stat-label { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .timeline-section { scroll-margin-top: 24px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+    .section-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.45px; }
+    .section-count { margin-left: 6px; color: #92978e; font-size: 11px; font-weight: 500; }
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(170px, 1fr) minmax(130px, .7fr) 150px;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .filter-control {
+      display: flex;
+      min-width: 0;
+      min-height: 39px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--muted);
+    }
+    .filter-control svg { width: 15px; height: 15px; flex: 0 0 auto; }
+    .filter-control input, .filter-control select {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .filter-control input::placeholder { color: #9a9f97; }
+    .session-list { display: grid; gap: 11px; }
+    .session-card {
+      min-width: 0;
+      padding: 17px 18px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      transition: box-shadow .17s ease, border-color .17s ease;
+    }
+    .session-card:hover { border-color: #d7ddd4; box-shadow: 0 6px 20px rgba(34,43,35,.035); }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .card-title-group { min-width: 0; }
+    .card-project-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 5px; }
+    .project-name { color: var(--green); font-size: 10px; font-weight: 750; }
+    .separator { color: #b2b6af; font-size: 10px; }
+    .card-date { color: var(--muted); font-size: 10px; }
+    .card-title { margin: 0; font-size: 14px; font-weight: 680; letter-spacing: -.2px; overflow-wrap: anywhere; }
+    .card-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 3px; margin: -4px -6px 0 0; }
+    .icon-action {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #93988f;
+    }
+    .icon-action:hover { background: var(--soft); color: var(--ink); }
+    .icon-action[aria-pressed="true"] { color: var(--amber); }
+    .icon-action svg { width: 15px; height: 15px; }
+    .card-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; margin-top: 14px; }
+    .field-label { display: block; margin-bottom: 3px; color: #858b82; font-size: 9px; font-weight: 750; letter-spacing: .65px; text-transform: uppercase; }
+    .field-value { color: #444a42; font-size: 11px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+    .field-next .field-value { color: var(--green-deep); font-weight: 600; }
+    .field-blockers .field-value { color: var(--amber); }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 11px;
+      border-top: 1px solid #eff0ec;
+    }
+    .status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; }
+    .status::before { width: 6px; height: 6px; border-radius: 50%; background: #a8ada5; content: ""; }
+    .status.active { color: var(--green); }
+    .status.active::before { background: #3b9162; }
+    .status.archived { color: #81867d; }
+    .card-footer-actions { display: flex; gap: 6px; }
+    .small-action {
+      min-height: 29px;
+      padding: 0 9px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: #72786f;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .small-action:hover { border-color: var(--line); background: #fafbf9; color: var(--ink); }
+    .small-action.end { color: var(--green); }
+    .link-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .session-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #f4f6f2;
+      color: #506555;
+      font-size: 10px;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    .session-link:hover { background: var(--green-light); color: var(--green-deep); }
+    .session-link svg { width: 12px; height: 12px; flex: 0 0 auto; }
+    .empty-state {
+      padding: 44px 20px;
+      border: 1px dashed #d8ddd5;
+      border-radius: 13px;
+      background: rgba(255,255,255,.5);
+      text-align: center;
+    }
+    .empty-icon { display: grid; width: 42px; height: 42px; place-items: center; margin: 0 auto 12px; border-radius: 13px; background: var(--green-light); color: var(--green); }
+    .empty-icon svg { width: 20px; height: 20px; }
+    .empty-state h3 { margin: 0; font-size: 14px; }
+    .empty-state p { margin: 5px auto 15px; color: var(--muted); font-size: 11px; }
+    dialog {
+      width: min(580px, calc(100vw - 28px));
+      max-height: min(88vh, 850px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop { background: rgba(28, 34, 29, .45); backdrop-filter: blur(3px); }
+    .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 21px 23px 15px; border-bottom: 1px solid var(--line); }
+    .dialog-head h2 { margin: 0; font-size: 18px; letter-spacing: -.45px; }
+    .dialog-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .dialog-close { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+    .dialog-close:hover { background: var(--soft); color: var(--ink); }
+    .dialog-close svg { width: 16px; height: 16px; }
+    .session-form { padding: 18px 23px 22px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .form-field { min-width: 0; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { display: block; margin: 0 0 5px; color: #555d53; font-size: 10px; font-weight: 700; }
+    .form-field label .optional { color: #92978e; font-weight: 450; }
+    .form-field input, .form-field textarea {
+      display: block;
+      width: 100%;
+      min-height: 38px;
+      padding: 9px 10px;
+      border: 1px solid #e1e5de;
+      border-radius: 8px;
+      background: #fcfcfb;
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .form-field textarea { min-height: 68px; resize: vertical; }
+    .form-field input::placeholder, .form-field textarea::placeholder { color: #a0a59d; }
+    .form-help { margin: 5px 0 0; color: #90958c; font-size: 9px; }
+    .handoff-prompt { margin: 0 0 14px; padding: 11px 12px; border-radius: 8px; background: #f1f5ef; color: #556151; font-size: 10px; }
+    .dialog-error { display: none; margin: 12px 0 0; color: var(--red); font-size: 10px; }
+    .dialog-error.visible { display: block; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 15px; border-top: 1px solid #eff0ec; }
+    .toast {
+      position: fixed;
+      z-index: 20;
+      right: 22px;
+      bottom: 22px;
+      max-width: min(400px, calc(100vw - 32px));
+      padding: 11px 15px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 9px;
+      background: #27362c;
+      color: white;
+      box-shadow: var(--shadow);
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .mobile-brand { display: none; }
+    @media (max-width: 900px) {
+      .sidebar { width: 204px; padding-right: 13px; padding-left: 13px; }
+      .main { width: calc(100% - 204px); margin-left: 204px; padding-right: 25px; padding-left: 25px; }
+      .resume { padding: 19px; }
+      .card-body { gap: 10px 15px; }
+    }
+    @media (max-width: 680px) {
+      .sidebar { position: static; width: 100%; height: auto; padding: 11px 16px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { margin: 0 0 10px 1px; }
+      .side-label, .side-spacer, .privacy-note, .user-chip { display: none; }
+      .side-nav { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 9px; }
+      .side-link { min-height: 34px; flex: 0 0 auto; gap: 7px; padding: 0 10px; font-size: 11px; }
+      .side-link svg { width: 15px; height: 15px; }
+      .main { width: 100%; margin: 0; padding: 19px 16px 45px; }
+      .topbar { margin-bottom: 23px; }
+      .today-label { display: none; }
+      .intro-row { align-items: flex-start; margin-bottom: 18px; }
+      .intro-row > .button { display: none; }
+      .subheading { font-size: 12px; }
+      .resume { grid-template-columns: 1fr; gap: 12px; padding: 17px; }
+      .resume-action { justify-content: flex-start; }
+      .resume-action .button { min-height: 36px; }
+      .stats { gap: 7px; margin-bottom: 24px; }
+      .stat { min-height: 68px; gap: 8px; padding: 10px 9px; }
+      .stat-icon { width: 30px; height: 30px; border-radius: 8px; }
+      .stat-icon svg { width: 15px; height: 15px; }
+      .stat-value { font-size: 16px; }
+      .stat-label { font-size: 9px; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .filters .filter-control:first-child { grid-column: 1 / -1; }
+      .session-card { padding: 14px 13px 12px; }
+      .card-body { gap: 10px 12px; margin-top: 12px; }
+      .card-footer { align-items: flex-start; }
+      .card-footer-actions { flex-wrap: wrap; justify-content: flex-end; }
+    }
+    @media (max-width: 420px) {
+      .top-actions .button-primary { min-height: 36px; padding: 0 10px; }
+      .top-actions .button-primary svg { width: 14px; height: 14px; }
+      .breadcrumbs { font-size: 11px; }
+      h1 { font-size: 29px; }
+      .card-body { grid-template-columns: 1fr; gap: 9px; }
+      .card-footer { gap: 5px; }
+      .small-action { padding: 0 6px; font-size: 9px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-field.full { grid-column: auto; }
+      .dialog-head { padding: 17px 17px 13px; }
+      .session-form { padding: 15px 17px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="App sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h9a4 4 0 0 1 0 8H8"/><path d="m10 11-3 4 3 4"/></svg>
+        </span>
+        <span>Context Catcher</span>
+      </div>
+      <p class="side-label">Workspace</p>
+      <nav class="side-nav" aria-label="Journal views">
+        <button class="side-link active" type="button" data-view="journal" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h11v16H5V7z"/><path d="M8 4v4H5M9 12h7M9 16h7"/></svg>
+          <span>Work journal</span>
+        </button>
+        <button class="side-link" type="button" data-view="archive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM3 4h18v3H3zM9 12h6"/></svg>
+          <span>Archive</span>
+        </button>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span>Your journal stays on this device. Nothing is shared or synced.</span>
+      </div>
+      <div class="user-chip">
+        <div class="user-avatar" aria-hidden="true">ME</div>
+        <div><div class="user-name">My workspace</div><div class="user-caption">Personal journal</div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="main-inner">
+        <header class="topbar">
+          <div class="breadcrumbs">Workspace <span aria-hidden="true">/</span> <strong id="breadcrumbCurrent">Journal</strong></div>
+          <div class="top-actions">
+            <span class="today-label" id="todayLabel"></span>
+            <button class="button button-primary" type="button" id="newSessionButton">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              New session
+            </button>
+          </div>
+        </header>
+
+        <section class="intro-row" aria-labelledby="pageTitle">
+          <div>
+            <p class="eyebrow" id="welcomeEyebrow">A little clarity for your next workday</p>
+            <h1 id="pageTitle">Pick up right where you left off.</h1>
+            <p class="subheading">A quiet place to capture the work, the context, and the next step—so you can get back into it without the mental rewind.</p>
+          </div>
+          <button class="button" type="button" id="introNewButton">Write a session</button>
+        </section>
+
+        <section class="resume" id="resumePanel" aria-labelledby="resumeTitle">
+          <div class="resume-copy">
+            <div class="resume-topline"><span class="live-dot" aria-hidden="true"></span><span class="resume-label">Resume where you left off</span></div>
+            <h2 id="resumeTitle"></h2>
+            <p class="resume-meta" id="resumeMeta"></p>
+            <div class="next-step" id="resumeNext"></div>
+          </div>
+          <div class="resume-action">
+            <button class="button button-primary" type="button" id="resumeEndButton">End session &amp; leave a handoff</button>
+          </div>
+        </section>
+
+        <section class="stats" aria-label="Journal at a glance">
+          <div class="stat">
+            <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span><strong class="stat-value" id="activeStat">0</strong><span class="stat-label">Sessions in progress</span></span>
+          </div>
+          <div class="stat">
+            <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+            <span><strong class="stat-value" id="weekStat">0</strong><span class="stat-label">Sessions this week</span></span>
+          </div>
+          <div class="stat">
+            <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span>
+            <span><strong class="stat-value" id="projectStat">0</strong><span class="stat-label">Projects in your journal</span></span>
+          </div>
+        </section>
+
+        <section class="timeline-section" id="timelineSection" aria-labelledby="timelineTitle">
+          <div class="section-heading">
+            <h2 id="timelineTitle">Recent sessions <span class="section-count" id="resultCount"></span></h2>
+            <button class="button button-quiet" id="clearFilters" type="button">Clear filters</button>
+          </div>
+          <div class="filters" role="search" aria-label="Filter work sessions">
+            <label class="filter-control">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="searchInput" type="search" placeholder="Search projects, notes, next steps…" autocomplete="off" aria-label="Search projects and session notes">
+            </label>
+            <label class="filter-control">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M7 12h10m-7 7h4"/></svg>
+              <select id="projectFilter" aria-label="Filter by project"><option value="">All projects</option></select>
+            </label>
+            <label class="filter-control">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+              <input id="dateFilter" type="date" aria-label="Filter by date">
+            </label>
+          </div>
+          <div class="session-list" id="sessionList" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="sessionDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-head">
+      <div><h2 id="dialogTitle">New work session</h2><p id="dialogDescription">Capture the details Future You will be glad to have.</p></div>
+      <button class="dialog-close" type="button" id="closeDialog" aria-label="Close dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form class="session-form" id="sessionForm">
+      <div class="handoff-prompt" id="handoffPrompt" hidden>Before you wrap up: what changed, what's still open, and what's the very first thing you should do when you return?</div>
+      <div class="form-grid" id="sessionFields">
+        <div class="form-field"><label for="projectInput">Project</label><input id="projectInput" name="project" maxlength="80" placeholder="e.g. Portfolio refresh" required></div>
+        <div class="form-field"><label for="dateInput">Session date</label><input id="dateInput" name="date" type="date" required></div>
+        <div class="form-field full"><label for="focusInput">Today's focus</label><input id="focusInput" name="focus" maxlength="160" placeholder="What are you trying to move forward?" required></div>
+        <div class="form-field full"><label for="completedInput">What I worked on <span class="optional">(optional)</span></label><textarea id="completedInput" name="completed" maxlength="1200" placeholder="The meaningful progress, decisions, or changes…"></textarea></div>
+        <div class="form-field full"><label for="blockersInput">Blockers / open questions <span class="optional">(optional)</span></label><textarea id="blockersInput" name="blockers" maxlength="700" placeholder="What is stuck or needs an answer?"></textarea></div>
+        <div class="form-field full"><label for="nextActionInput">Next concrete action</label><input id="nextActionInput" name="nextAction" maxlength="240" placeholder="When I come back, I will…" required></div>
+        <div class="form-field full"><label for="linksInput">Useful links <span class="optional">(optional)</span></label><textarea id="linksInput" name="links" maxlength="1000" placeholder="Paste links, one per line"></textarea><p class="form-help">Only http:// and https:// links are saved.</p></div>
+        <div class="form-field full" id="handoffField" hidden><label for="handoffInput">Handoff note</label><textarea id="handoffInput" name="handoff" maxlength="800" placeholder="Leave yourself a short note for next time…" ></textarea></div>
+      </div>
+      <p class="dialog-error" id="dialogError" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="button" type="button" id="cancelDialog">Cancel</button>
+        <button class="button button-primary" type="submit" id="saveSessionButton">Save session</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'context-catcher-sessions-v1';
+      const icons = {
+        arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>',
+        pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-4 1-4 4-1 5-2-2-5 5 5-5-2-2 5-1 4-4z"/></svg>',
+        edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg>',
+        archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM3 4h18v3H3zM9 12h6"/></svg>',
+        undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/></svg>',
+        bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-3 9h7L9 22l2-9H5z"/></svg>',
+        plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+      };
+      const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+      const localDate = (date = new Date()) => {
+        const offset = date.getTimezoneOffset();
+        return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 10);
+      };
+      const relativeDate = daysAgo => {
+        const date = new Date();
+        date.setDate(date.getDate() - daysAgo);
+        return localDate(date);
+      };
+      const now = new Date();
+      const makeSample = (id, daysAgo, values) => ({
+        id,
+        date: relativeDate(daysAgo),
+        createdAt: new Date(now.getTime() - daysAgo * 86400000 - 3600000).toISOString(),
+        updatedAt: new Date(now.getTime() - daysAgo * 86400000).toISOString(),
+        endedAt: daysAgo === 0 ? null : new Date(now.getTime() - daysAgo * 86400000 + 7200000).toISOString(),
+        pinned: false,
+        archived: false,
+        handoff: '',
+        links: [],
+        ...values
+      });
+      const sampleSessions = [
+        makeSample('sample-current', 0, {
+          project: 'Fieldnotes', focus: 'Shape the first-run onboarding flow',
+          completed: 'Mapped the welcome screens and settled on a calmer, more focused first step. The email capture can wait until after the first useful moment.',
+          blockers: 'Need to decide whether project import belongs in onboarding or the empty state.',
+          nextAction: 'Sketch the empty-state version of project import and compare it with the current onboarding flow.',
+          links: ['https://example.com/onboarding-notes', 'https://example.com/figma-flow']
+        }),
+        makeSample('sample-api', 1, {
+          project: 'Fieldnotes', focus: 'Review API error states',
+          completed: 'Grouped the current errors into three user-facing cases. Added notes on retry behavior and which failures should preserve the draft.',
+          blockers: 'Waiting on a clear retry limit for rate-limited responses.',
+          nextAction: 'Ask the backend team for retry guidance, then update the error-state copy.',
+          links: ['https://example.com/api-errors'],
+          handoff: 'Error cases are grouped; the retry-limit question is the remaining decision.'
+        }),
+        makeSample('sample-site', 3, {
+          project: 'Personal site', focus: 'Tighten the project case study',
+          completed: 'Rewrote the problem and impact sections. The story is clearer now, but the before/after visuals still need a pass.',
+          blockers: '',
+          nextAction: 'Replace the placeholder screenshots and check the page at mobile widths.',
+          links: []
+        }),
+        makeSample('sample-notes', 5, {
+          project: 'Weekend ideas', focus: 'Compare lightweight app concepts',
+          completed: 'Collected three recurring annoyances from my notes and scored each by urgency, access to users, and build size.',
+          blockers: '',
+          nextAction: 'Talk to two people who might have this problem before picking a concept.',
+          links: ['https://example.com/idea-scorecard']
+        })
+      ];
+      const isSession = item => item && typeof item.id === 'string' &&
+        typeof item.project === 'string' && typeof item.focus === 'string' &&
+        typeof item.nextAction === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date);
+      let sessions = sampleSessions;
+      let activeView = 'journal';
+      let editingId = null;
+      let dialogMode = 'edit';
+      let toastTimer;
+
+      const $ = selector => document.querySelector(selector);
+      const list = $('#sessionList');
+      const dialog = $('#sessionDialog');
+      const form = $('#sessionForm');
+      const errorBox = $('#dialogError');
+      const toast = $('#toast');
+      const todayLabel = $('#todayLabel');
+      todayLabel.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(now);
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      function saveSessions(message) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+          render();
+          if (message) showToast(message);
+          return true;
+        } catch (error) {
+          console.error('Unable to save journal sessions.', error);
+          showToast('Could not save your changes. Check this browser’s storage settings.');
+          render();
+          return false;
+        }
+      }
+
+      function loadSessions() {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (stored === null) return sampleSessions;
+          const parsed = JSON.parse(stored);
+          if (!Array.isArray(parsed) || !parsed.every(isSession)) throw new Error('Stored journal data has an invalid format.');
+          return parsed;
+        } catch (error) {
+          console.error('Unable to load journal sessions.', error);
+          showToast('Saved journal data could not be read. Showing sample entries instead.');
+          return sampleSessions;
+        }
+      }
+
+      function formatDate(dateString) {
+        const date = new Date(`${dateString}T12:00:00`);
+        return new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(date);
+      }
+
+      function shortDate(dateString) {
+        const date = new Date(`${dateString}T12:00:00`);
+        const today = localDate();
+        const yesterday = localDate(new Date(Date.now() - 86400000));
+        if (dateString === today) return 'Today';
+        if (dateString === yesterday) return 'Yesterday';
+        return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date);
+      }
+
+      function weekStart(date = new Date()) {
+        const start = new Date(date);
+        start.setHours(0, 0, 0, 0);
+        const mondayBasedDay = (start.getDay() + 6) % 7;
+        start.setDate(start.getDate() - mondayBasedDay);
+        return localDate(start);
+      }
+
+      function sortedSessions(items) {
+        return [...items].sort((a, b) => Number(b.pinned) - Number(a.pinned) ||
+          b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
+      }
+
+      function activeSessions() {
+        return sessions.filter(item => !item.archived);
+      }
+
+      function renderResume() {
+        const current = activeSessions()
+          .filter(item => !item.endedAt)
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+        const panel = $('#resumePanel');
+        if (!current) {
+          panel.innerHTML = `
+            <div class="resume-copy">
+              <div class="resume-topline"><span class="resume-label">Ready when you are</span></div>
+              <h2 id="resumeTitle">Nothing in progress. Start with one clear intention.</h2>
+              <p class="resume-meta">Capture a focus and a next step; future you can take it from there.</p>
+            </div>
+            <div class="resume-action"><button class="button button-primary" type="button" id="resumeNewButton">${icons.plus} Start a session</button></div>`;
+          $('#resumeNewButton').addEventListener('click', () => openDialog());
+          return;
+        }
+        panel.innerHTML = `
+          <div class="resume-copy">
+            <div class="resume-topline"><span class="live-dot" aria-hidden="true"></span><span class="resume-label">Resume where you left off</span></div>
+            <h2 id="resumeTitle">${escapeHtml(current.focus)}</h2>
+            <p class="resume-meta">${escapeHtml(current.project)} <span aria-hidden="true">·</span> ${escapeHtml(shortDate(current.date))}</p>
+            <div class="next-step">${icons.bolt}<span><strong>Your next step</strong> &nbsp;${escapeHtml(current.nextAction)}</span></div>
+          </div>
+          <div class="resume-action"><button class="button button-primary" type="button" id="resumeEndButton">End session &amp; leave a handoff</button></div>`;
+        $('#resumeEndButton').addEventListener('click', () => openDialog(current.id, 'end'));
+      }
+
+      function renderStats() {
+        const visible = activeSessions();
+        const start = weekStart();
+        $('#activeStat').textContent = String(visible.filter(item => !item.endedAt).length);
+        $('#weekStat').textContent = String(visible.filter(item => item.date >= start).length);
+        $('#projectStat').textContent = String(new Set(visible.map(item => item.project.trim().toLowerCase()).filter(Boolean)).size);
+      }
+
+      function renderProjectFilter() {
+        const filter = $('#projectFilter');
+        const selected = filter.value;
+        const items = activeView === 'archive' ? sessions.filter(item => item.archived) : activeSessions();
+        const projects = [...new Set(items.map(item => item.project.trim()).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b));
+        filter.innerHTML = '<option value="">All projects</option>' +
+          projects.map(project => `<option value="${escapeHtml(project)}">${escapeHtml(project)}</option>`).join('');
+        if (projects.includes(selected)) filter.value = selected;
+      }
+
+      function linkMarkup(links) {
+        if (!Array.isArray(links) || links.length === 0) return '';
+        const safeLinks = links.filter(value => {
+          try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
+        });
+        if (!safeLinks.length) return '';
+        return `<div class="link-row">${safeLinks.map(href =>
+          `<a class="session-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${icons.arrow}<span>${escapeHtml(new URL(href).hostname)}</span></a>`
+        ).join('')}</div>`;
+      }
+
+      function sessionCard(item) {
+        const isArchived = Boolean(item.archived);
+        const isActive = !item.endedAt && !isArchived;
+        const pinTitle = item.pinned ? 'Unpin session' : 'Pin session';
+        const pinPath = item.pinned
+          ? '<path d="m16 3 5 5-4 1-4 4-1 5-2-2-5 5 5-5-2-2 5-1 4-4z"/><path d="M5 19 3 21"/>'
+          : '<path d="m16 3 5 5-4 1-4 4-1 5-2-2-5 5 5-5-2-2 5-1 4-4z"/>';
+        const status = isArchived ? 'Archived' : isActive ? 'In progress' : 'Handed off';
+        const statusClass = isArchived ? 'archived' : isActive ? 'active' : '';
+        const blockerMarkup = item.blockers
+          ? `<div class="field-blockers"><span class="field-label">Open question</span><div class="field-value">${escapeHtml(item.blockers)}</div></div>`
+          : '<div></div>';
+        const handoffMarkup = item.handoff
+          ? `<div><span class="field-label">Handoff</span><div class="field-value">${escapeHtml(item.handoff)}</div></div>`
+          : '<div></div>';
+        return `
+          <article class="session-card" data-session-id="${escapeHtml(item.id)}">
+            <div class="card-top">
+              <div class="card-title-group">
+                <div class="card-project-line"><span class="project-name">${escapeHtml(item.project)}</span><span class="separator" aria-hidden="true">/</span><span class="card-date">${escapeHtml(shortDate(item.date))}</span></div>
+                <h3 class="card-title">${escapeHtml(item.focus)}</h3>
+              </div>
+              <div class="card-actions">
+                <button class="icon-action" type="button" data-action="pin" aria-label="${pinTitle}" aria-pressed="${Boolean(item.pinned)}" title="${pinTitle}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pinPath}</svg></button>
+                <button class="icon-action" type="button" data-action="edit" aria-label="Edit session" title="Edit session">${icons.edit}</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div><span class="field-label">What I worked on</span><div class="field-value">${escapeHtml(item.completed || 'No work notes added yet.')}</div></div>
+              ${blockerMarkup}
+              <div class="field-next"><span class="field-label">Next concrete action</span><div class="field-value">${escapeHtml(item.nextAction)}</div></div>
+              ${handoffMarkup}
+            </div>
+            ${linkMarkup(item.links)}
+            <div class="card-footer">
+              <span class="status ${statusClass}">${status}</span>
+              <div class="card-footer-actions">
+                ${isActive ? '<button class="small-action end" type="button" data-action="end">End session</button>' : ''}
+                <button class="small-action" type="button" data-action="${isArchived ? 'restore' : 'archive'}">${isArchived ? 'Restore' : 'Archive'}</button>
+              </div>
+            </div>
+          </article>`;
+      }
+
+      function renderList() {
+        renderProjectFilter();
+        const query = $('#searchInput').value.trim().toLocaleLowerCase();
+        const project = $('#projectFilter').value;
+        const date = $('#dateFilter').value;
+        let results = sessions.filter(item => activeView === 'archive' ? item.archived : !item.archived);
+        if (project) results = results.filter(item => item.project === project);
+        if (date) results = results.filter(item => item.date === date);
+        if (query) results = results.filter(item => [
+          item.project, item.date, item.focus, item.completed, item.blockers,
+          item.nextAction, item.handoff, ...(item.links || [])
+        ].join(' ').toLocaleLowerCase().includes(query));
+        results = sortedSessions(results);
+        $('#resultCount').textContent = `(${results.length})`;
+        $('#timelineTitle').innerHTML = `${activeView === 'archive' ? 'Archived sessions' : 'Recent sessions'} <span class="section-count" id="resultCount">(${results.length})</span>`;
+        $('#breadcrumbCurrent').textContent = activeView === 'archive' ? 'Archive' : 'Journal';
+        $('#clearFilters').hidden = !($('#searchInput').value || $('#projectFilter').value || $('#dateFilter').value);
+        if (results.length) {
+          list.innerHTML = results.map(sessionCard).join('');
+          return;
+        }
+        const hasAny = activeView === 'archive' ? sessions.some(item => item.archived) : activeSessions().length > 0;
+        const filtered = Boolean(query || project || date);
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">${icons.edit}</div>
+            <h3>${filtered ? 'No sessions match those filters' : activeView === 'archive' ? 'Nothing archived yet' : hasAny ? 'No sessions to show' : 'Your journal starts here'}</h3>
+            <p>${filtered ? 'Try another search, project, or date.' : activeView === 'archive' ? 'Archived entries will stay here until you restore them.' : 'Capture what you are working on and the next step you want Future You to take.'}</p>
+            ${filtered ? '' : activeView === 'archive' ? '' : '<button class="button button-primary" type="button" data-action="new">${icons.plus} Write your first session</button>'}
+          </div>`;
+      }
+
+      function render() {
+        renderResume();
+        renderStats();
+        renderList();
+      }
+
+      function openDialog(id = null, mode = 'edit') {
+        editingId = id;
+        dialogMode = mode;
+        form.reset();
+        errorBox.textContent = '';
+        errorBox.classList.remove('visible');
+        const session = id ? sessions.find(item => item.id === id) : null;
+        const isEnd = mode === 'end';
+        $('#dialogTitle').textContent = isEnd ? 'Leave yourself a handoff' : session ? 'Edit work session' : 'New work session';
+        $('#dialogDescription').textContent = isEnd
+          ? 'Close this session with a clear breadcrumb for the next time you return.'
+          : session ? 'Update your notes; your changes are saved on this device.' : 'Capture the details Future You will be glad to have.';
+        $('#handoffPrompt').hidden = !isEnd;
+        $('#handoffField').hidden = !isEnd;
+        $('#saveSessionButton').textContent = isEnd ? 'Save handoff & end session' : session ? 'Save changes' : 'Save session';
+        $('#projectInput').value = session?.project || '';
+        $('#dateInput').value = session?.date || localDate();
+        $('#focusInput').value = session?.focus || '';
+        $('#completedInput').value = session?.completed || '';
+        $('#blockersInput').value = session?.blockers || '';
+        $('#nextActionInput').value = session?.nextAction || '';
+        $('#linksInput').value = (session?.links || []).join('\n');
+        $('#handoffInput').value = session?.handoff || '';
+        for (const field of form.querySelectorAll('#sessionFields input, #sessionFields textarea')) {
+          field.disabled = isEnd;
+        }
+        if (isEnd) $('#handoffInput').disabled = false;
+        dialog.showModal();
+        const focusTarget = isEnd ? $('#handoffInput') : session ? $('#focusInput') : $('#projectInput');
+        requestAnimationFrame(() => focusTarget.focus());
+      }
+
+      function closeDialog() {
+        if (dialog.open) dialog.close();
+      }
+
+      function validateLinks(rawLinks) {
+        const links = rawLinks.split('\n').map(link => link.trim()).filter(Boolean);
+        for (const link of links) {
+          let parsed;
+          try { parsed = new URL(link); } catch { return { error: `That link is not a valid URL: ${link}` }; }
+          if (!['http:', 'https:'].includes(parsed.protocol)) return { error: 'Links must start with http:// or https://.' };
+        }
+        return { links };
+      }
+
+      function onSubmit(event) {
+        event.preventDefault();
+        errorBox.textContent = '';
+        errorBox.classList.remove('visible');
+        if (dialogMode === 'end') {
+          const session = sessions.find(item => item.id === editingId);
+          if (!session) {
+            errorBox.textContent = 'This session could not be found. Close the dialog and try again.';
+            errorBox.classList.add('visible');
+            return;
+          }
+          session.handoff = $('#handoffInput').value.trim();
+          session.endedAt = new Date().toISOString();
+          session.updatedAt = session.endedAt;
+          saveSessions('Handoff saved. You can pick up from here next time.');
+          closeDialog();
+          return;
+        }
+        const links = validateLinks($('#linksInput').value);
+        if (links.error) {
+          errorBox.textContent = links.error;
+          errorBox.classList.add('visible');
+          $('#linksInput').focus();
+          return;
+        }
+        const values = {
+          project: $('#projectInput').value.trim(),
+          date: $('#dateInput').value,
+          focus: $('#focusInput').value.trim(),
+          completed: $('#completedInput').value.trim(),
+          blockers: $('#blockersInput').value.trim(),
+          nextAction: $('#nextActionInput').value.trim(),
+          links: links.links
+        };
+        if (!values.project || !values.date || !values.focus || !values.nextAction) {
+          errorBox.textContent = 'Add a project, date, focus, and next action before saving.';
+          errorBox.classList.add('visible');
+          return;
+        }
+        const currentTime = new Date().toISOString();
+        if (editingId) {
+          const session = sessions.find(item => item.id === editingId);
+          if (!session) {
+            errorBox.textContent = 'This session could not be found. Close the dialog and try again.';
+            errorBox.classList.add('visible');
+            return;
+          }
+          Object.assign(session, values, { updatedAt: currentTime });
+        } else {
+          sessions.push({
+            ...values,
+            id: globalThis.crypto?.randomUUID?.() || `session-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            createdAt: currentTime,
+            updatedAt: currentTime,
+            endedAt: null,
+            handoff: '',
+            pinned: false,
+            archived: false
+          });
+        }
+        if (saveSessions(editingId ? 'Session updated.' : 'Session saved. You’re all set for next time.')) closeDialog();
+      }
+
+      form.addEventListener('submit', onSubmit);
+      $('#newSessionButton').addEventListener('click', () => openDialog());
+      $('#introNewButton').addEventListener('click', () => openDialog());
+      $('#closeDialog').addEventListener('click', closeDialog);
+      $('#cancelDialog').addEventListener('click', closeDialog);
+      dialog.addEventListener('click', event => {
+        if (event.target === dialog) closeDialog();
+      });
+      for (const input of [$('#searchInput'), $('#dateFilter')]) input.addEventListener('input', renderList);
+      $('#projectFilter').addEventListener('change', renderList);
+      $('#clearFilters').addEventListener('click', () => {
+        $('#searchInput').value = '';
+        $('#projectFilter').value = '';
+        $('#dateFilter').value = '';
+        renderList();
+      });
+      document.querySelectorAll('.side-link').forEach(button => button.addEventListener('click', () => {
+        activeView = button.dataset.view;
+        document.querySelectorAll('.side-link').forEach(item => {
+          item.classList.toggle('active', item === button);
+          if (item === button) item.setAttribute('aria-current', 'page');
+          else item.removeAttribute('aria-current');
+        });
+        $('#searchInput').value = '';
+        $('#projectFilter').value = '';
+        $('#dateFilter').value = '';
+        renderList();
+        $('#timelineSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+      list.addEventListener('click', event => {
+        const button = event.target.closest('[data-action]');
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === 'new') {
+          openDialog();
+          return;
+        }
+        const card = button.closest('[data-session-id]');
+        const session = sessions.find(item => item.id === card?.dataset.sessionId);
+        if (!session) return;
+        if (action === 'edit') openDialog(session.id);
+        if (action === 'end') openDialog(session.id, 'end');
+        if (action === 'pin') {
+          session.pinned = !session.pinned;
+          session.updatedAt = new Date().toISOString();
+          saveSessions(session.pinned ? 'Session pinned to the top.' : 'Session unpinned.');
+        }
+        if (action === 'archive') {
+          session.archived = true;
+          session.updatedAt = new Date().toISOString();
+          saveSessions('Session moved to your archive.');
+        }
+        if (action === 'restore') {
+          session.archived = false;
+          session.updatedAt = new Date().toISOString();
+          saveSessions('Session restored to your journal.');
+        }
+      });
+
+      sessions = loadSessions();
+      render();
+    })();
+  </script>
+</body>
+</html>
